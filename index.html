@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#05040d" />
+    <meta name="description" content="Noël Nova 星河圣诞：一场可以触摸、旋转、许愿和燃放烟花的沉浸式银河圣诞树体验。" />
+    <title>Noël Nova · 星河圣诞</title>
+    <link rel="icon" href="./favicon.svg" />
+  </head>
+  <body>
+    <a class="skip-link" href="#primary-actions">跳到互动控制</a>
+    <main id="app" class="app is-intro" data-theme="emerald">
+      <canvas id="scene" class="scene" aria-label="可旋转的 3D 银河粒子圣诞树"></canvas>
+      <div class="scene-vignette" aria-hidden="true"></div>
+      <div class="scene-grain" aria-hidden="true"></div>
+      <div id="cursor-aura" class="cursor-aura" aria-hidden="true"></div>
+      <div id="mode-flash" class="mode-flash" aria-hidden="true"></div>
+
+      <header class="topbar ui-chrome">
+        <a class="brand" href="./" aria-label="Noël Nova 首页">
+          <span class="brand__mark" aria-hidden="true">✦</span>
+          <span class="brand__copy">
+            <strong>NOËL NOVA</strong>
+            <small>星河圣诞 · 2026</small>
+          </span>
+        </a>
+
+        <div class="topbar__status" role="status" aria-live="polite">
+          <span class="status-light" aria-hidden="true"></span>
+          <span id="scene-status">82,000 颗星正在呼吸</span>
+        </div>
+
+        <div class="topbar__actions">
+          <button id="sound-toggle" class="orb-button has-wave" type="button" aria-label="播放圣诞音乐" aria-pressed="false" title="播放/暂停音乐 (M)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 9.4v5.2h3.3l4.5 3.5V5.9L8.3 9.4H5z" />
+              <path class="orb-button__wave" d="M16 8.2c1.8 1.8 1.8 5.8 0 7.6M19 5.5c3.5 3.6 3.5 9.4 0 13" />
+            </svg>
+          </button>
+          <button id="settings-toggle" class="orb-button" type="button" aria-label="打开设置" aria-expanded="false" title="设置">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6z" />
+              <path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5 7 7M17 17l1.5 1.5M18.5 5.5 17 7M7 17l-1.5 1.5" />
+            </svg>
+          </button>
+          <button id="fullscreen-toggle" class="orb-button" type="button" aria-label="进入全屏" title="全屏 (F)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <section id="hero-copy" class="hero-copy ui-chrome" aria-labelledby="greeting">
+        <p class="hero-copy__eyebrow">
+          <span class="hero-copy__edition">2026</span>
+          <span>THE GALAXY IS AWAKE</span>
+        </p>
+        <h1
+          id="greeting"
+          class="hero-copy__title"
+          contenteditable="true"
+          spellcheck="false"
+          role="textbox"
+          aria-label="圣诞祝福语，可直接编辑"
+          title="点击编辑祝福语"
+        >Merry Christmas</h1>
+        <p id="greeting-subtitle" class="hero-copy__subtitle">愿所有遥远的心愿，都在今夜抵达。</p>
+        <button id="edit-greeting" class="text-link" type="button">改写祝福 <span aria-hidden="true">↗</span></button>
+      </section>
+
+      <aside id="wish-card" class="wish-card ui-chrome" hidden aria-live="polite">
+        <div class="wish-card__topline">
+          <span class="wish-card__label">A WISH IN ORBIT</span>
+          <button id="wish-card-edit" type="button" aria-label="编辑心愿">编辑</button>
+        </div>
+        <p id="wish-card-to" class="wish-card__to">TO · 遥远的你</p>
+        <p id="wish-card-message" class="wish-card__message"></p>
+        <p id="wish-card-from" class="wish-card__from">— 星河寄信人</p>
+      </aside>
+
+      <aside class="theme-rail ui-chrome" aria-label="主题配色">
+        <span class="theme-rail__label">MOOD</span>
+        <div id="theme-options" class="theme-rail__options" role="group" aria-label="选择星河主题"></div>
+      </aside>
+
+      <section id="primary-actions" class="action-dock ui-chrome" aria-label="互动控制">
+        <button id="mode-toggle" class="action-button action-button--primary" type="button" aria-label="切换星云形态" title="切换星云/圣诞树 (X)">
+          <span class="action-button__icon" aria-hidden="true">
+            <svg viewBox="0 0 28 28"><path d="M14 3l2 5 5.2.7-3.7 3.6.9 5.2-4.4-2.4-4.4 2.4.9-5.2-3.7-3.6L11.9 8 14 3z"/><path d="M5 22c3-4.5 7-4.5 9-1.4 2-3.1 6-3.1 9 1.4" fill="none"/></svg>
+          </span>
+          <span><strong id="mode-label">星云散开</strong><small>让星河自由流动</small></span>
+        </button>
+        <button id="fireworks-show" class="action-button" type="button" title="连续烟花秀 (G)">
+          <span class="action-button__icon" aria-hidden="true">
+            <svg viewBox="0 0 28 28"><path d="M14 13V4M14 13l6-7M14 13l7 3M14 13l-6-7M14 13l-7 3M14 13l7-4M14 13l-7-4" fill="none"/><path d="M14 10l1.7 2.8L19 14l-3.3 1.2L14 18l-1.7-2.8L9 14l3.3-1.2L14 10z"/></svg>
+          </span>
+          <span><strong>烟花秀</strong><small>点燃整片夜空</small></span>
+        </button>
+        <button id="photo-action" class="action-button" type="button" title="照片星轨挂件 (P)">
+          <span class="action-button__icon" aria-hidden="true">
+            <svg viewBox="0 0 28 28"><rect x="5" y="5" width="18" height="18" rx="5" fill="none"/><circle cx="14" cy="13" r="3.2" fill="none"/><path d="M8 21l5-4 3 2 2.5-2 3 4" fill="none"/></svg>
+          </span>
+          <span><strong>照片星轨</strong><small id="photo-count-label">放入你的回忆</small></span>
+          <b id="photo-badge" class="badge" hidden>0</b>
+        </button>
+        <button id="wish-action" class="action-button" type="button" title="写下一颗心愿">
+          <span class="action-button__icon" aria-hidden="true">
+            <svg viewBox="0 0 28 28"><path d="M6 8h16v12H6zM6 9l8 6 8-6" fill="none"/><path d="M14 4l1.2 2.2L17.5 7l-2.3 1L14 10.2 12.5 8l-2.3-1 2.3-.8L14 4z"/></svg>
+          </span>
+          <span><strong>发射心愿</strong><small>点亮专属祝福</small></span>
+        </button>
+      </section>
+
+      <div class="music-player ui-chrome" aria-label="圣诞音乐播放器">
+        <button id="music-play" class="music-player__play" type="button" aria-label="播放圣诞音乐" title="播放/暂停音乐 (M)">
+          <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5L8 5.5z" /></svg>
+          <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h3v14H8zM13 5h3v14h-3z" /></svg>
+        </button>
+        <div class="music-player__meta">
+          <span class="music-player__eyebrow">NOW IN ORBIT</span>
+          <strong id="track-title">Jingle Bells</strong>
+          <small>Ulli Bögershausen</small>
+        </div>
+        <div id="music-bars" class="music-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <button id="music-next" class="music-player__next" type="button" aria-label="下一首" title="下一首 (N)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l8 6-8 6V6zM17 6v12" /></svg>
+        </button>
+      </div>
+
+      <div class="interaction-hint ui-chrome" aria-hidden="true">
+        <span class="interaction-hint__orbit"></span>
+        <span>拖拽旋转 · 点击引爆星火 · 滚轮靠近</span>
+      </div>
+
+      <button id="ui-restore" class="ui-restore" type="button" aria-label="显示界面" title="显示界面 (H)" hidden>
+        <span aria-hidden="true">✦</span> 展开界面
+      </button>
+
+      <aside id="settings-panel" class="modal-backdrop settings-panel" hidden>
+        <section class="modal-card modal-card--settings" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+          <header class="modal-card__header">
+            <div>
+              <span class="modal-card__eyebrow">VIEW PORTAL</span>
+              <h2 id="settings-title">画面与体验</h2>
+            </div>
+            <button class="close-button" data-close="settings-panel" type="button" aria-label="关闭设置">×</button>
+          </header>
+
+          <label class="settings-row" for="quality-select">
+            <span><strong>星河密度</strong><small>自动模式会根据帧率实时调整</small></span>
+            <select id="quality-select">
+              <option value="auto">自动电影级</option>
+              <option value="low">流畅</option>
+              <option value="medium">标准</option>
+              <option value="high">繁花</option>
+            </select>
+          </label>
+
+          <label class="settings-row" for="motion-toggle">
+            <span><strong>减少动态效果</strong><small>降低镜头漂移、抖动与粒子流动</small></span>
+            <input id="motion-toggle" type="checkbox" />
+            <i class="switch-ui" aria-hidden="true"></i>
+          </label>
+
+          <label class="settings-row" for="sfx-toggle">
+            <span><strong>烟花音效</strong><small>点击与烟花秀时触发合成星爆声</small></span>
+            <input id="sfx-toggle" type="checkbox" checked />
+            <i class="switch-ui" aria-hidden="true"></i>
+          </label>
+
+          <div class="settings-row settings-row--gesture">
+            <span><strong>摄像头手势</strong><small>张掌散开 · 握拳聚合 · 三指烟花</small></span>
+            <button id="gesture-toggle" class="mini-cta" type="button" aria-pressed="false">开启</button>
+          </div>
+
+          <p class="settings-note">手势识别会按需加载 MediaPipe 模型；画面只在浏览器内处理，不会上传。也可以完全不用摄像头。</p>
+        </section>
+      </aside>
+
+      <aside id="photo-panel" class="modal-backdrop" hidden>
+        <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="photo-title">
+          <header class="modal-card__header">
+            <div>
+              <span class="modal-card__eyebrow">MEMORY ORBIT</span>
+              <h2 id="photo-title">照片星轨挂件</h2>
+            </div>
+            <button class="close-button" data-close="photo-panel" type="button" aria-label="关闭照片面板">×</button>
+          </header>
+          <p class="modal-card__lead">上传最多 8 张照片，它们会变成被星环包围的发光挂件，沿圣诞树缓缓公转。照片只保存在当前浏览器。</p>
+          <div id="photo-grid" class="photo-grid"></div>
+          <div class="modal-card__actions">
+            <button id="photo-upload" class="solid-button" type="button">选择照片</button>
+            <button id="photo-clear" class="ghost-button" type="button">全部移除</button>
+          </div>
+          <p id="photo-status" class="modal-card__status" role="status"></p>
+        </section>
+      </aside>
+
+      <aside id="wish-panel" class="modal-backdrop" hidden>
+        <section class="modal-card modal-card--wish" role="dialog" aria-modal="true" aria-labelledby="wish-title">
+          <header class="modal-card__header">
+            <div>
+              <span class="modal-card__eyebrow">SEND A STAR</span>
+              <h2 id="wish-title">写下一颗心愿</h2>
+            </div>
+            <button class="close-button" data-close="wish-panel" type="button" aria-label="关闭心愿面板">×</button>
+          </header>
+          <form id="wish-form" class="wish-form">
+            <label>
+              <span>写给谁</span>
+              <input id="wish-to" type="text" maxlength="28" placeholder="例如：远方的你" value="远方的你" />
+            </label>
+            <label>
+              <span>圣诞祝福语</span>
+              <textarea id="wish-message" rows="4" maxlength="120" placeholder="愿所有奔赴，都有星光回应。">愿所有奔赴，都有星光回应。</textarea>
+            </label>
+            <label>
+              <span>署名</span>
+              <input id="wish-from" type="text" maxlength="20" placeholder="你的名字" value="星河寄信人" />
+            </label>
+            <label>
+              <span>页面主标题（也可直接点击页面标题修改）</span>
+              <input id="greeting-input" type="text" maxlength="32" value="Merry Christmas" />
+            </label>
+            <button class="solid-button solid-button--wide" type="submit">让心愿升入星河 <span aria-hidden="true">✦</span></button>
+          </form>
+        </section>
+      </aside>
+
+      <aside id="lightbox" class="lightbox" hidden aria-modal="true" role="dialog" aria-label="照片预览">
+        <button id="lightbox-close" class="lightbox__close" type="button" aria-label="关闭照片预览">×</button>
+        <img id="lightbox-image" alt="上传的圣诞回忆" />
+        <p id="lightbox-caption"></p>
+      </aside>
+
+      <div id="gesture-preview" class="gesture-preview" hidden>
+        <canvas id="gesture-canvas" width="240" height="180" aria-label="手势识别预览"></canvas>
+        <div>
+          <span class="gesture-preview__dot" aria-hidden="true"></span>
+          <strong id="gesture-label">等待手掌进入画面</strong>
+        </div>
+        <video id="gesture-video" playsinline muted hidden></video>
+      </div>
+
+      <div id="intro" class="intro" aria-labelledby="intro-title">
+        <div class="intro__nebula" aria-hidden="true"></div>
+        <div class="intro__orbit intro__orbit--one" aria-hidden="true"></div>
+        <div class="intro__orbit intro__orbit--two" aria-hidden="true"></div>
+        <div class="intro__content">
+          <span class="intro__mark" aria-hidden="true">✦</span>
+          <p class="intro__eyebrow">A CHRISTMAS UNIVERSE</p>
+          <h1 id="intro-title">NOËL<br /><em>NOVA</em></h1>
+          <p class="intro__lead">一颗不会融化的圣诞树，正等待被你的目光点亮。</p>
+          <button id="enter-button" class="intro__button" type="button">
+            <span>点亮星河</span>
+            <i aria-hidden="true">→</i>
+          </button>
+          <p class="intro__meta">建议开启声音 · 支持触屏与摄像头手势</p>
+        </div>
+      </div>
+
+      <div id="fallback" class="fallback" hidden>
+        <div class="fallback__tree" aria-hidden="true"></div>
+        <h2>星河今晚暂时藏在浏览器背后</h2>
+        <p>当前设备未启用 WebGL。请更新浏览器或开启硬件加速，再回来点亮这棵圣诞树。</p>
+      </div>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      <input id="photo-input" type="file" accept="image/*" multiple hidden />
+    </main>
+    <noscript>这场星河圣诞体验需要启用 JavaScript。</noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
